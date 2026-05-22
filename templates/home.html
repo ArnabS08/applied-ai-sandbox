@@ -16,14 +16,28 @@
   <h1>Sandbox Notes</h1>
   <p class="meta">A tiny note-taking app. Practice ground for the Applied AI cohort.</p>
 
-  <a class="btn" href="{{ url_for('new_note') }}">+ New note</a>
+  <div style="margin-bottom: 1.5rem;">
+    {% if current_user.is_authenticated %}
+      <span>Logged in as <strong>{{ current_user.username }}</strong></span> | 
+      <a href="{{ url_for('logout') }}">Logout</a>
+    {% endif %}
+  </div>
+
+  {% if current_user.is_authenticated %}
+    <a class="btn" href="{{ url_for('new_note') }}">+ New note</a>
+  {% endif %}
 
   <h2 style="margin-top: 2rem;">Your notes ({{ notes|length }})</h2>
   {% if notes %}
     {% for note in notes %}
-      <div class="note">
+      <div class="note" style="position: relative;">
         <h3>{{ note.title }}</h3>
         <p>{{ note.body }}</p>
+        {% if current_user.is_authenticated %}
+          <form method="POST" action="{{ url_for('delete_note', idx=loop.index0) }}" style="position: absolute; top: 1rem; right: 1rem;">
+            <button type="submit" style="background: #fee; color: #c00; border: 1px solid #ecc; border-radius: 4px; padding: 0.25rem 0.5rem; cursor: pointer;">Delete</button>
+          </form>
+        {% endif %}
       </div>
     {% endfor %}
   {% else %}
